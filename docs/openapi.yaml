@@ -1,0 +1,39 @@
+openapi: 3.0.3
+info:
+  title: ParkSync API
+  version: 0.1.0
+  description: Core backend API for Bengaluru demonstration parking management.
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Service health
+      responses:
+        '200': { description: Service status }
+  /facilities:
+    get:
+      summary: Discover approved active facilities
+      parameters:
+        - { name: locality, in: query, schema: { type: string } }
+        - { name: vehicleCategory, in: query, schema: { type: string, enum: [car, two_wheeler] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50 } }
+      responses:
+        '200': { description: Paginated facilities }
+  /bookings:
+    post:
+      summary: Create a concurrency-safe reservation
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Confirmed booking }
+        '409': { description: Slot conflict }
+  /pricing/quote:
+    post:
+      summary: Calculate backend-owned price quotation
+      responses:
+        '200': { description: Quote in integer paise }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+
