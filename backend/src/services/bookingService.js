@@ -49,8 +49,10 @@ export async function selectAvailableSlot({ facilityId, vehicleCategory, startAt
 }
 
 export async function expireAndMarkNoShows(now = new Date()) {
+  const expiring = await Booking.find({ status: 'CONFIRMED', endAt: { $lt: now } }).select('_id facility user').lean();
+  const noShowCandidates = await Booking.find({ status: 'CONFIRMED', startAt: { $lt: now }, endAt: { $gte: now } }).select('_id facility user').lean();
   const expired = await Booking.updateMany({ status: 'CONFIRMED', endAt: { $lt: now } }, { $set: { status: 'EXPIRED' } });
   const noShows = await Booking.updateMany({ status: 'CONFIRMED', startAt: { $lt: now }, endAt: { $gte: now } }, { $set: { status: 'NO_SHOW' } });
-  return { expired: expired.modifiedCount, noShows: noShows.modifiedCount };
+  return { expired: expired.modifiedCount, noShows: noShows.modifiedCount, updatedBookings: [...expiring.map((booking) => ({ ...booking, status: 'EXPIRED' })), ...noShowCandidates.map((booking) => ({ ...booking, status: 'NO_SHOW' }))] };
 }
 
