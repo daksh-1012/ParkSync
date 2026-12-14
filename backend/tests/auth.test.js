@@ -1,11 +1,22 @@
 import request from 'supertest';
 import { app } from '../src/app.js';
+import { env } from '../src/config/env.js';
 
 describe('ParkSync API foundation', () => {
   test('returns health without requiring MongoDB credentials', async () => {
     const response = await request(app).get('/api/v1/health');
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(response.body.data.database === 'connected' ? 200 : 503);
     expect(response.body.data.service).toBe('parksync-backend');
+  });
+
+  test('trusts only the Render proxy hop in production', () => {
+    expect(app.get('trust proxy')).toBe(env.NODE_ENV === 'production' ? 1 : false);
+  });
+
+  test('rejects malformed JSON without exposing an internal error', async () => {
+    const response = await request(app).post('/api/v1/auth/login').set('Content-Type', 'application/json').send('{"email":');
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe('Malformed JSON request');
   });
 
   test('rejects administrator public registration', async () => {

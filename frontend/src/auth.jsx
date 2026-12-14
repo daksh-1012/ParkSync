@@ -3,9 +3,10 @@ import { api, apiError, unwrap } from './api.js';
 import { createRealtimeSocket } from './realtime.js';
 
 const AuthContext = createContext(null);
+const readStoredUser = () => { try { return JSON.parse(localStorage.getItem('parksync_user') || 'null'); } catch { localStorage.removeItem('parksync_user'); localStorage.removeItem('parksync_token'); return null; } };
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('parksync_user') || 'null'));
+  const [user, setUser] = useState(readStoredUser);
   const [loading, setLoading] = useState(Boolean(localStorage.getItem('parksync_token')));
   const socketRef = useRef(null);
   const [realtime, setRealtime] = useState(null);

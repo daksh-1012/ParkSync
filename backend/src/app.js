@@ -9,6 +9,7 @@ import coreRoutes from './routes/coreRoutes.js';
 import { notFound, errorHandler } from './middleware/error.js';
 
 export const app = express();
+app.set('trust proxy', env.NODE_ENV === 'production' ? 1 : false);
 app.use(helmet());
 app.use(cors({ origin: env.CORS_ORIGIN.split(',').map((value) => value.trim()) }));
 app.use(express.json({ limit: '20kb' }));

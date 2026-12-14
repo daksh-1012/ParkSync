@@ -13,6 +13,12 @@ export function Badge({ children, tone = 'neutral' }) { return <span className={
 export function EmptyState({ icon: Icon = Compass, title, children, action }) { return <div className="empty-state"><span className="empty-icon"><Icon size={21} /></span><h3>{title}</h3>{children && <p>{children}</p>}{action}</div>; }
 export function Spinner() { return <span className="spinner" aria-label="Loading" />; }
 export function LoadingScreen() { return <div className="loading-screen"><Logo /><Spinner /></div>; }
+export class ErrorBoundary extends React.Component {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error, info) { console.error('ParkSync UI error', error, info); }
+  render() { if (!this.state.hasError) return this.props.children; return <div className="center-page"><Logo /><span className="eyebrow">TEMPORARY ERROR</span><h1>That workspace needs a refresh.</h1><p>ParkSync could not render this view. Your saved session is unchanged.</p><Button onClick={() => window.location.reload()}>Refresh workspace</Button></div>; }
+}
 
 const ToastContext = createContext({ notify: () => {} });
 export function ToastProvider({ children }) {
@@ -33,7 +39,7 @@ export function AppShell({ children }) {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dark, setDark] = useState(() => localStorage.getItem('parksync_theme') === 'dark');
-  const role = user?.role || 'driver';
+  const role = navItems[user?.role] ? user.role : 'driver';
   const toggleTheme = () => { const next = !dark; setDark(next); document.documentElement.dataset.theme = next ? 'dark' : 'light'; localStorage.setItem('parksync_theme', next ? 'dark' : 'light'); };
   return <div className="app-shell">
     <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}><div className="side-top"><Logo /> <button className="icon-button mobile-close" onClick={() => setMobileOpen(false)}><X size={18} /></button></div><div className="workspace-switch"><span className="workspace-dot" />{role === 'administrator' ? 'Admin console' : role === 'operator' ? 'Operator workspace' : 'Driver workspace'}<ChevronDown size={14} /></div><nav className="side-nav">{navItems[role].map(({ to, label, icon: Icon }) => <NavLink end={to.split('/').length < 4} onClick={() => setMobileOpen(false)} className={({ isActive }) => isActive ? 'active' : ''} to={to} key={to}><Icon size={17} />{label}</NavLink>)}</nav><div className="side-bottom"><Link to="/app/settings"><Settings size={17} />Settings</Link><button onClick={toggleTheme}><span>{dark ? <Sun size={17} /> : <Moon size={17} />}</span>{dark ? 'Light mode' : 'Dark mode'}</button><button onClick={() => { logout(); navigate('/login'); }}><LogOut size={17} />Sign out</button></div></aside>

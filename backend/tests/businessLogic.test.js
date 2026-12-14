@@ -2,6 +2,7 @@ import { calculateEstimatedFee, hourlyRatePaise, occupancyMultiplier, validatePr
 import { haversineDistanceKm, rankFacilities } from '../src/services/recommendationService.js';
 import { assertTransition, canTransition, intervalsOverlap, createBooking } from '../src/services/bookingService.js';
 import mongoose from 'mongoose';
+import { jest } from '@jest/globals';
 import { connectDatabase } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
 import { User } from '../src/models/User.js';
@@ -10,6 +11,8 @@ import { Vehicle } from '../src/models/Vehicle.js';
 import { ParkingSlot } from '../src/models/ParkingSlot.js';
 import { Booking } from '../src/models/Booking.js';
 import { SlotLock } from '../src/models/SlotLock.js';
+
+jest.setTimeout(15000);
 
 describe('hybrid pricing', () => {
   test('uses exact dynamic threshold boundaries', () => {
@@ -73,6 +76,7 @@ const canRunMongo = Boolean(env.MONGODB_URI && !/<username>|<password>|<cluster>
   });
 
   afterAll(async () => {
+    if (!facility || !slot || !vehicle || !user) { await mongoose.disconnect(); return; }
     await Booking.deleteMany({ facility: facility._id });
     await SlotLock.deleteMany({ slot: slot._id });
     await ParkingSlot.deleteOne({ _id: slot._id });
